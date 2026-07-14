@@ -4,6 +4,7 @@ import Shell from '@/components/shell';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Tickets from '@/components/ticket';
 import Organizations from '@/pages/organization';
+import Analytics from '@/pages/analytics';
 
 function AppRoutes() {
 	return (
@@ -13,6 +14,7 @@ function AppRoutes() {
 				<Route path="/app" element={<Shell />}>
 					<Route path="tickets" element={<Tickets />} />
 					<Route path="organizations" element={<Organizations />} />
+					<Route path="analytics" element={<Analytics />} />
 				</Route>
 			</Routes>
 		</BrowserRouter>
