@@ -1,12 +1,12 @@
-import { defaultPermissions, users } from '@/components/mock/data';
-import { effectiveOrg } from '@/components/utils/auth';
+import { defaultPermissions, users } from '@/mock/data';
+import { effectiveOrg } from '@/utils/auth';
 import type { Permission, Role, RolePermissions } from '@/types/user';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 type SessionState = {
 	activeUserId: string | null;
-	selectedOrganizationId: string | null;
+	selectedOrganizationId: string;
 	switchUser: (id: string, orgId?: string | null) => void;
 	selectOrganization: (id: string) => void;
 };
@@ -15,11 +15,11 @@ export const useSessionStore = create<SessionState>()(
 	persist(
 		(set) => ({
 			activeUserId: null,
-			selectedOrganizationId: null,
+			selectedOrganizationId: "",
 			switchUser: (activeUserId, selectedOrganizationId) =>
-				set(() => ({
+				set((s) => ({
 					activeUserId,
-					selectedOrganizationId: selectedOrganizationId,
+					selectedOrganizationId: selectedOrganizationId ?? s.selectedOrganizationId ,
 				})),
 			selectOrganization: (selectedOrganizationId) => set({ selectedOrganizationId }),
 		}),
@@ -59,14 +59,16 @@ export const usePermissionStore = create<PermissionState>()(
 
 export const useAuthContext = () => {
 	const activeUserId = useSessionStore((s) => s.activeUserId);
-	const selectedOrg = useSessionStore((s) => s.selectedOrganizationId);
+	// selectedOrg is the organization selected in the session store/header. It matters for platform users like Super Admin and Auditor, who can switch organizations.
+	const selectedOrgId = useSessionStore((s) => s.selectedOrganizationId);
 	const matrix = usePermissionStore((s) => s.rolePermissions);
 	const user = users.find((u) => u.id === activeUserId);
 
 	return {
 		user,
-		selectedOrg,
+		selectedOrgId,
 		matrix,
-		orgId: user ? effectiveOrg(user, selectedOrg || '') : '',
+		// orgId is the effective organization scope
+		orgId: user ? effectiveOrg(user, selectedOrgId) : '',
 	};
 };

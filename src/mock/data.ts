@@ -1,4 +1,5 @@
 import type { Organization } from '@/types/organization';
+import type { Ticket } from '@/types/ticket';
 import type { Permission, Role, RolePermissions, User } from '@/types/user';
 
 export const organizations: Organization[] = [
@@ -180,3 +181,153 @@ export const defaultPermissions: RolePermissions = {
 	]),
 	agent: grant(['tickets:view', 'tickets:create', 'tickets:edit']),
 };
+
+const specs = [
+  [
+    "himal-tech",
+    "Employee portal login issue",
+    "urgent",
+    "open",
+    "u-n-agent",
+  ],
+  [
+    "himal-tech",
+    "Export monthly attendance report",
+    "high",
+    "pending",
+    "u-n-agent2",
+  ],
+  [
+    "himal-tech",
+    "New employee account request",
+    "medium",
+    "new",
+    null,
+  ],
+  [
+    "himal-tech",
+    "Update company billing address",
+    "low",
+    "resolved",
+    "u-n-agent",
+  ],
+  [
+    "himal-tech",
+    "VPN connection fails outside office",
+    "high",
+    "open",
+    "u-n-agent2",
+  ],
+  [
+    "himal-tech",
+    "Dashboard analytics loading slowly",
+    "medium",
+    "closed",
+    "u-n-agent",
+  ],
+
+  [
+    "everest-digital",
+    "Delivery rider app crashes",
+    "urgent",
+    "open",
+    "u-r-agent",
+  ],
+  [
+    "everest-digital",
+    "Update SMS notification template",
+    "low",
+    "resolved",
+    "u-r-agent2",
+  ],
+  [
+    "everest-digital",
+    "Customer cannot track shipment",
+    "high",
+    "pending",
+    "u-r-agent",
+  ],
+  [
+    "everest-digital",
+    "Bulk shipment upload",
+    "medium",
+    "new",
+    null,
+  ],
+  [
+    "everest-digital",
+    "Duplicate invoice generated",
+    "high",
+    "open",
+    "u-r-agent2",
+  ],
+  [
+    "everest-digital",
+    "Change delivery destination",
+    "low",
+    "closed",
+    "u-r-agent",
+  ],
+
+  [
+    "ktm-innovations",
+    "POS system not syncing",
+    "urgent",
+    "open",
+    "u-a-agent",
+  ],
+  [
+    "ktm-innovations",
+    "New branch setup request",
+    "high",
+    "pending",
+    "u-a-agent",
+  ],
+  [
+    "ktm-innovations",
+    "Update receipt logo",
+    "low",
+    "resolved",
+    null,
+  ],
+  [
+    "ktm-innovations",
+    "Inventory stock mismatch",
+    "medium",
+    "new",
+    "u-a-agent",
+  ],
+  [
+    "ktm-innovations",
+    "Loyalty points balance inquiry",
+    "medium",
+    "closed",
+    "u-a-agent",
+  ],
+  [
+    "ktm-innovations",
+    "Office tablet is offline",
+    "high",
+    "open",
+    null,
+  ],
+] as const;
+
+export const tickets: Ticket[] = specs.map(
+  ([organizationId, title, priority, status, assigneeId], i) => ({
+    id: `t-${i + 1}`,
+    organizationId,
+    number: 1042 + i,
+    title,
+    priority,
+    status,
+    assigneeId,
+    description: `A detailed support request regarding ${title.toLowerCase()}. The support team is investigating and will provide an update shortly.`,
+    requesterName: ["Ram Neupane", "Aashish Dhakal", "Reshma Koirala"][i % 3],
+    requesterEmail: `requester${i + 1}@example.com`,
+    createdById: "u-super",
+    createdAt: new Date(Date.now() - (i + 2) * 86400000).toISOString(),
+    updatedAt: new Date(Date.now() - i * 7200000).toISOString(),
+    tags: i % 2 ? ["product"] : ["priority", "support"],
+  }),
+);

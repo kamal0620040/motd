@@ -1,9 +1,9 @@
 import { useAuthContext, useSessionStore } from '@/store/auth';
 import { BarChart3, Building2, ChevronDown, ClipboardList, KeyRound, LogOut } from 'lucide-react';
 import { Link, Navigate, NavLink, Outlet, useNavigate } from 'react-router';
-import { hasAccess, isPlatformUser } from './utils/auth';
+import { hasAccess, isPlatformUser } from '../utils/auth';
 import type { Permission, User } from '@/types/user';
-import { organizations, roleName, users } from './mock/data';
+import { organizations, roleName, users } from '../mock/data';
 import {
 	Combobox,
 	ComboboxCollection,
@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/combobox';
 import { Button } from '@/components/ui/button';
 import type { Organization } from '@/types/organization';
-import { formatOrgName } from './utils/common';
+import { formatOrgName } from '../utils/common';
 
 const navigationList = [
 	{

@@ -1,6 +1,8 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
 import Session from '@/pages/session';
 import Shell from '@/components/shell';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import Tickets from '@/components/ticket';
 
 function AppRoutes() {
 	return (
@@ -8,15 +10,23 @@ function AppRoutes() {
 			<Routes>
 				<Route path="/session" element={<Session />} />
 				<Route path="/app" element={<Shell />}>
-					<Route path="tickets" element={<div>Ticket Page</div>} />
+					<Route path="tickets" element={<Tickets />} />
 				</Route>
 			</Routes>
 		</BrowserRouter>
 	);
 }
 
+const queryClient = new QueryClient({
+	defaultOptions: { queries: { retry: 1, staleTime: 15_000 } },
+});
+
 function App() {
-	return <AppRoutes />;
+	return (
+		<QueryClientProvider client={queryClient}>
+			<AppRoutes />
+		</QueryClientProvider>
+	);
 }
 
 export default App;

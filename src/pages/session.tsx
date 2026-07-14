@@ -1,4 +1,4 @@
-import { users } from '@/components/mock/data';
+import { users } from '@/mock/data';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useSessionStore } from '@/store/auth';
 import type { User } from '@/types/user';
