@@ -1,110 +1,14 @@
+import { users } from '@/components/mock/data';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { useSessionStore } from '@/store/auth';
 import type { User } from '@/types/user';
 import { Building, Building2 } from 'lucide-react';
-
-const users: User[] = [
-  {
-    id: "u-super",
-    organizationId: null,
-    name: "Sagar Shrestha",
-    email: "sagar@fielddesk.dev",
-    avatar: "https://randomuser.me/api/portraits/men/11.jpg",
-    role: "super_admin",
-    active: true,
-  },
-  {
-    id: "u-auditor",
-    organizationId: null,
-    name: "Anisha Karki",
-    email: "anisha@fielddesk.dev",
-    avatar: "https://randomuser.me/api/portraits/women/21.jpg",
-    role: "auditor",
-    active: true,
-  },
-  {
-    id: "u-n-admin",
-    organizationId: "himal-tech",
-    name: "Ramesh Adhikari",
-    email: "ramesh@himaltech.com.np",
-    avatar: "https://randomuser.me/api/portraits/men/32.jpg",
-    role: "org_admin",
-    active: true,
-  },
-  {
-    id: "u-n-lead",
-    organizationId: "himal-tech",
-    name: "Bikash Thapa",
-    email: "bikash@himaltech.com.np",
-    avatar: "https://randomuser.me/api/portraits/men/41.jpg",
-    role: "team_lead",
-    active: true,
-  },
-  {
-    id: "u-n-agent",
-    organizationId: "himal-tech",
-    name: "Support Bot Alpha",
-    email: "alpha@himaltech.com.np",
-    avatar: "https://api.dicebear.com/9.x/bottts/svg?seed=Alpha",
-    role: "agent",
-    active: true,
-  },
-  {
-    id: "u-n-agent2",
-    organizationId: "himal-tech",
-    name: "Support Bot Beta",
-    email: "beta@himaltech.com.np",
-    avatar: "https://api.dicebear.com/9.x/bottts/svg?seed=Beta",
-    role: "agent",
-    active: true,
-  },
-  {
-    id: "u-r-lead",
-    organizationId: "everest-digital",
-    name: "Prakash Bhandari",
-    email: "prakash@everestdigital.com.np",
-    avatar: "https://randomuser.me/api/portraits/men/61.jpg",
-    role: "team_lead",
-    active: true,
-  },
-  {
-    id: "u-r-agent",
-    organizationId: "everest-digital",
-    name: "Support Bot Gamma",
-    email: "gamma@everestdigital.com.np",
-    avatar: "https://api.dicebear.com/9.x/bottts/svg?seed=Gamma",
-    role: "agent",
-    active: true,
-  },
-  {
-    id: "u-r-agent2",
-    organizationId: "everest-digital",
-    name: "Support Bot Delta",
-    email: "delta@everestdigital.com.np",
-    avatar: "https://api.dicebear.com/9.x/bottts/svg?seed=Delta",
-    role: "agent",
-    active: true,
-  },
-  {
-    id: "u-a-admin",
-    organizationId: "ktm-innovations",
-    name: "Kabita Bhattarai",
-    email: "kabita@ktminnovations.com.np",
-    avatar: "https://randomuser.me/api/portraits/women/81.jpg",
-    role: "org_admin",
-    active: true,
-  },
-  {
-    id: "u-a-agent",
-    organizationId: "ktm-innovations",
-    name: "Support Bot Sigma",
-    email: "sigma@ktminnovations.com.np",
-    avatar: "https://api.dicebear.com/9.x/bottts/svg?seed=Sigma",
-    role: "agent",
-    active: true,
-  },
-];
+import { useNavigate } from 'react-router';
 
 function Session() {
+	const switchUser = useSessionStore((s) => s.switchUser);
+	const navigate = useNavigate();
+
 	const groupedUsers = users.reduce(
 		(acc, user) => {
 			const key = user.organizationId ?? 'platform';
@@ -148,23 +52,20 @@ function Session() {
 							{Object.entries(groupedUsers).map(([organizationId, users]) => (
 								<AccordionItem key={organizationId} value={organizationId}>
 									<AccordionTrigger>
-										{organizationId === 'platform'
-											? (
-                        <div className='flex items-center gap-2'>
-                          <Building />
-                          Platform Users
-                        </div>
-                      )
-											: (
-                        <div className='flex items-center gap-2'>
-                          <Building2 />
-                          {organizationId
-                            .split('-')
-                            .map((word) => word[0].toUpperCase() + word.slice(1))
-                            .join(' ')}
-                        </div>
-                      )
-                    }
+										{organizationId === 'platform' ? (
+											<div className="flex items-center gap-2">
+												<Building />
+												Platform Users
+											</div>
+										) : (
+											<div className="flex items-center gap-2">
+												<Building2 />
+												{organizationId
+													.split('-')
+													.map((word) => word[0].toUpperCase() + word.slice(1))
+													.join(' ')}
+											</div>
+										)}
 									</AccordionTrigger>
 
 									<AccordionContent>
@@ -173,6 +74,10 @@ function Session() {
 												<button
 													key={user.id}
 													className="flex w-full items-center justify-between rounded-md border p-3 text-left hover:bg-muted cursor-pointer"
+													onClick={() => {
+														switchUser(user.id, user.organizationId);
+														navigate('/app/tickets');
+													}}
 												>
 													<div className="flex items-center gap-3">
 														<img src={user.avatar} alt={user.name} className="h-10 w-10 rounded-full" />
