@@ -7,6 +7,7 @@ import Organizations from '@/pages/organization';
 import Analytics from '@/pages/analytics';
 import Permissions from '@/pages/permission';
 import { Toaster } from 'sonner'
+import TicketForm from './pages/ticket-form';
 
 function AppRoutes() {
 	return (
@@ -18,6 +19,7 @@ function AppRoutes() {
 					<Route path="organizations" element={<Organizations />} />
 					<Route path="analytics" element={<Analytics />} />
 					<Route path="permissions" element={<Permissions />} />
+					<Route path="tickets/new" element={<TicketForm />} />
 				</Route>
 			</Routes>
 		</BrowserRouter>
