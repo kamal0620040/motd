@@ -84,7 +84,7 @@ function Shell() {
 	const org = organizations.find((o) => o.id === orgId) || organizations[0];
 
 	return (
-		<div className="grid min-h-screen grid-cols-[245px_1fr] bg-slate-50">
+		<div className="grid h-screen grid-cols-[245px_minmax(0,1fr)] overflow-hidden bg-slate-50">
 			<aside className="flex flex-col bg-gray-800 px-3.5 py-6 text-[#d9e8f3]">
 				<Link className="flex items-center gap-2.5 text-[19px] font-bold tracking-[-0.04em]" to="/app/tickets">
 					FieldDesk
@@ -125,8 +125,8 @@ function Shell() {
 					</div>
 				</div>
 			</aside>
-			<main className="min-w-0">
-				<header className="flex h-20.5 items-center justify-end border-b border-[#e6edf2] bg-white px-9.5">
+			<main className="flex min-h-0 min-w-0 flex-col">
+				<header className="flex h-20.5 shrink-0 items-center justify-end border-b border-[#e6edf2] bg-white px-9.5">
 					<div className="flex gap-2.5 items-center p-2.5">
 						{isPlatformUser(user) && (
 							<Combobox
@@ -216,7 +216,9 @@ function Shell() {
 						</button>
 					</div>
 				</header>
-				<Outlet />
+				<div className="min-h-0 flex-1 overflow-y-auto">
+					<Outlet />
+				</div>
 			</main>
 		</div>
 	);

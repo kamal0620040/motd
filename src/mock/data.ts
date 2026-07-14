@@ -151,6 +151,21 @@ const permissions: Permission[] = [
 	'permissions:manage',
 ];
 
+export const permissionLabels: Record<Permission, string> = {
+  "tickets:view": "View tickets",
+  "tickets:view_all_in_org": "View all organization tickets",
+  "tickets:create": "Create tickets",
+  "tickets:edit": "Edit tickets",
+  "tickets:assign": "Assign tickets",
+  "tickets:delete": "Delete tickets",
+  "staff:view": "View staff",
+  "staff:manage": "Manage staff",
+  "organizations:view": "View organizations",
+  "organizations:manage": "Manage organizations",
+  "analytics:view": "View analytics",
+  "permissions:manage": "Manage permissions",
+};
+
 const grant = (allowed: Permission[]) =>
 	Object.fromEntries(permissions.map((p) => [p, allowed.includes(p)])) as Record<Permission, boolean>;
 
@@ -331,3 +346,4 @@ export const tickets: Ticket[] = specs.map(
     tags: i % 2 ? ["product"] : ["priority", "support"],
   }),
 );
+

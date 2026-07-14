@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Tickets from '@/components/ticket';
 import Organizations from '@/pages/organization';
 import Analytics from '@/pages/analytics';
+import Permissions from '@/pages/permission';
+import { Toaster } from 'sonner'
 
 function AppRoutes() {
 	return (
@@ -15,6 +17,7 @@ function AppRoutes() {
 					<Route path="tickets" element={<Tickets />} />
 					<Route path="organizations" element={<Organizations />} />
 					<Route path="analytics" element={<Analytics />} />
+					<Route path="permissions" element={<Permissions />} />
 				</Route>
 			</Routes>
 		</BrowserRouter>
@@ -29,6 +32,7 @@ function App() {
 	return (
 		<QueryClientProvider client={queryClient}>
 			<AppRoutes />
+			<Toaster position="bottom-right" richColors />
 		</QueryClientProvider>
 	);
 }
