@@ -1,54 +1,47 @@
+import { useEffect } from 'react';
 import { useAuthContext, useSessionStore } from '@/store/auth';
-import { BarChart3, Building2, ChevronDown, ClipboardList, KeyRound, LogOut } from 'lucide-react';
+import { BarChart3, Building2, ClipboardList, KeyRound, LogOut } from 'lucide-react';
 import { Link, Navigate, NavLink, Outlet, useNavigate } from 'react-router';
 import { hasAccess, isPlatformUser } from '../utils/auth';
-import type { Permission, User } from '@/types/user';
-import { organizations, roleName, users } from '../mock/data';
-import {
-	Combobox,
-	ComboboxCollection,
-	ComboboxContent,
-	ComboboxEmpty,
-	ComboboxGroup,
-	ComboboxInput,
-	ComboboxItem,
-	ComboboxLabel,
-	ComboboxList,
-	ComboboxTrigger,
-	ComboboxValue,
-} from '@/components/ui/combobox';
+import { formatOrgName } from '@/utils/common';
+import type { User } from '@/types/user';
+import { Permissions, routes } from '@/constants';
+import { roleName } from '../mocks/data';
+import { api } from '@/api';
+import { queryKeys } from '@/constants';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import type { Organization } from '@/types/organization';
-import { formatOrgName } from '../utils/common';
+import OrganizationDropDown from './organization-dropdown';
+import UserSelectionDropdown from './user-selection-dropdown';
 
 const navigationList = [
 	{
-		to: '/app/tickets',
+		to: routes.app.tickets,
 		label: 'Tickets',
 		icon: ClipboardList,
-		permission: 'tickets:view' as Permission,
+		permission: Permissions.tickets.view,
 	},
 	{
-		to: '/app/organizations',
+		to: routes.app.organizations,
 		label: 'Organizations',
 		icon: Building2,
-		permission: 'organizations:view' as Permission,
+		permission: Permissions.organizations.view,
 	},
 	{
-		to: '/app/analytics',
+		to: routes.app.analytics,
 		label: 'Analytics',
 		icon: BarChart3,
-		permission: 'analytics:view' as Permission,
+		permission: Permissions.analytics.view,
 	},
 	{
-		to: '/app/permissions',
+		to: routes.app.permissions,
 		label: 'Permissions',
 		icon: KeyRound,
-		permission: 'permissions:manage' as Permission,
+		permission: Permissions.permissions.manage,
 	},
 ];
 
-interface GroupedUsers {
+export interface GroupedUsers {
 	organizationId: string | null;
 	items: User[];
 }
@@ -75,24 +68,39 @@ function groupUsersByOrganization(userList: User[]): GroupedUsers[] {
 function Shell() {
 	const { user, matrix, orgId } = useAuthContext();
 	const navigate = useNavigate();
-	const switchUser = useSessionStore((s) => s.switchUser);
+	const endSession = useSessionStore((s) => s.endSession);
+	const queryClient = useQueryClient();
 	const selectOrg = useSessionStore((s) => s.selectOrganization);
+	const { data: users = [] } = useQuery({ queryKey: queryKeys.demoUsers(), queryFn: api.demoUsers });
+	const { data: organizations = [] } = useQuery({
+		queryKey: queryKeys.organizations(user?.id),
+		queryFn: api.organizations,
+		enabled: !!user && isPlatformUser(user),
+	});
+
+	useEffect(() => {
+		if (!user || !isPlatformUser(user) || organizations.length === 0) return;
+		if (!organizations.some((o) => o.id === orgId)) {
+			selectOrg(organizations[0].id);
+		}
+	}, [organizations, orgId, user, selectOrg]);
+
 	if (!user) return <Navigate to="/session" replace />;
 
 	const groupedUsers = groupUsersByOrganization(users);
 	const filteredNavigationList = navigationList.filter((x) => hasAccess(user, x.permission, matrix));
-	const org = organizations.find((o) => o.id === orgId) || organizations[0];
+	const org = organizations.find((o) => o.id === orgId) ?? null;
 
 	return (
 		<div className="grid h-screen grid-cols-[245px_minmax(0,1fr)] overflow-hidden bg-slate-50">
 			<aside className="flex flex-col bg-gray-800 px-3.5 py-6 text-[#d9e8f3]">
-				<Link className="flex items-center gap-2.5 text-[19px] font-bold tracking-[-0.04em]" to="/app/tickets">
+				<Link className="flex items-center gap-2.5 text-[19px] font-bold tracking-[-0.04em]" to={routes.app.tickets}>
 					FieldDesk
 				</Link>
 				<p className="mx-2.5 mt-9.5 mb-2.5 text-[10px] tracking-[0.12em] text-[#87a7bc] uppercase">WORKSPACE</p>
 				<div className="flex items-center gap-2 rounded-sm border border-gray-600 p-2.5 text-sm">
 					<Building2 size={16} />
-					<span>{org.name}</span>
+					<span>{org?.name ?? (orgId ? formatOrgName(orgId) : 'Loading workspace...')}</span>
 				</div>
 				<nav className="mt-6.25 grid gap-1">
 					{filteredNavigationList.map((item) => {
@@ -129,91 +137,35 @@ function Shell() {
 				<header className="flex h-20.5 shrink-0 items-center justify-end border-b border-[#e6edf2] bg-white px-9.5">
 					<div className="flex gap-2.5 items-center p-2.5">
 						{isPlatformUser(user) && (
-							<Combobox
-								items={organizations}
-								filter={null}
-								onValueChange={(value) => {
-									if (value) selectOrg(value.id);
-								}}
-								itemToStringValue={(organization) => organization.name}
-								value={org}
-							>
-								<ComboboxTrigger
-									render={
-										<Button variant="outline" className="w-64 justify-between font-normal">
-											<ComboboxValue>{(value: Organization) => value.name}</ComboboxValue>
-											<ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
-										</Button>
-									}
-								/>
-								<ComboboxContent>
-									<ComboboxList>
-										{(item) => (
-											<ComboboxItem key={item.id} value={item}>
-												{item.name}
-											</ComboboxItem>
-										)}
-									</ComboboxList>
-								</ComboboxContent>
-							</Combobox>
+							<OrganizationDropDown organizations={organizations} selectOrg={selectOrg} org={org} />
 						)}
-
-						<Combobox
-							items={groupedUsers}
-							value={user}
-							onValueChange={(value) => {
-								if (value) switchUser(value.id);
-							}}
-							itemToStringLabel={(user) => user.name}
-							itemToStringValue={(user) => user.id}
-						>
-							<ComboboxTrigger
-								render={
-									<Button variant="outline" className="w-64 justify-between font-normal">
-										<ComboboxValue placeholder="Select user">{(value: User) => value?.name}</ComboboxValue>
-										<ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
-									</Button>
-								}
-							/>
-
-							<ComboboxContent>
-								<ComboboxInput showTrigger={false} placeholder="Search" />
-								<ComboboxEmpty>No items found.</ComboboxEmpty>
-								<ComboboxList>
-									{(group) => (
-										<ComboboxGroup key={group.organizationId ?? 'platform'} items={group.items}>
-											<ComboboxLabel>{formatOrgName(group.organizationId)}</ComboboxLabel>
-											<ComboboxCollection>
-												{(item: User) => (
-													<ComboboxItem
-														key={item.id}
-														value={item}
-														className="flex cursor-pointer items-center gap-2 hover:bg-accent hover:text-accent-foreground"
-													>
-														<img
-															src={item.avatar}
-															alt={item.name}
-															className="w-5 h-5 rounded-full object-cover shrink-0"
-														/>
-														<span>{item.name}</span>
-													</ComboboxItem>
-												)}
-											</ComboboxCollection>
-										</ComboboxGroup>
-									)}
-								</ComboboxList>
-							</ComboboxContent>
-						</Combobox>
+						<UserSelectionDropdown users={groupedUsers} currentUser={user} />
 						<button
 							className="icon-button"
 							onClick={() => {
-								switchUser('');
-								navigate('/session');
+								api.logout().finally(() => endSession());
+								navigate(routes.session);
 							}}
 							aria-label="End session"
 						>
 							<LogOut size={18} />
 						</button>
+						{isPlatformUser(user) && (
+							<Button
+								variant="destructive"
+								size="sm"
+								onClick={() => {
+									if (!confirm('Reset all demo data and end the current session?')) return;
+									api.reset().finally(() => {
+										queryClient.clear();
+										endSession();
+										navigate(routes.session);
+									});
+								}}
+							>
+								Reset demo
+							</Button>
+						)}
 					</div>
 				</header>
 				<div className="min-h-0 flex-1 overflow-y-auto">

@@ -10,18 +10,6 @@ export type User = {
 	active: boolean;
 };
 
-export type Permission =
-	| 'tickets:view'
-	| 'tickets:view_all_in_org'
-	| 'tickets:create'
-	| 'tickets:edit'
-	| 'tickets:assign'
-	| 'tickets:delete'
-	| 'staff:view'
-	| 'staff:manage'
-	| 'organizations:view'
-	| 'organizations:manage'
-	| 'analytics:view'
-	| 'permissions:manage';
+export type { Permission, TicketAction } from '@/constants/permissions';
 
-export type RolePermissions = Record<Role, Record<Permission, boolean>>;
+export type RolePermissions = Record<Role, Record<import('@/constants/permissions').Permission, boolean>>;

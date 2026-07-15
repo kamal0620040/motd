@@ -9,13 +9,13 @@ const Loading = () => {
 					<Skeleton className="mb-7 mt-4 h-4 w-48 bg-gray-200" />
 				</div>
 			</div>
-      <div className="mb-5 flex flex-col gap-2.5 sm:flex-row">
-        <Skeleton className="h-10 w-full max-w-92.5 bg-gray-200" />
-        <Skeleton className="h-10 w-full max-w-92.5 bg-gray-200" />
-      </div>
-      <Skeleton className="h-96 w-full bg-gray-200" />
-    </section>
-  );
-}
+			<div className="mb-5 flex flex-col gap-2.5 sm:flex-row">
+				<Skeleton className="h-10 w-full max-w-92.5 bg-gray-200" />
+				<Skeleton className="h-10 w-full max-w-92.5 bg-gray-200" />
+			</div>
+			<Skeleton className="h-96 w-full bg-gray-200" />
+		</section>
+	);
+};
 
 export default Loading;

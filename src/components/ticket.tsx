@@ -1,6 +1,7 @@
-import { api } from '@/mock/api';
+import { api } from '@/api';
 import { useAuthContext, usePermissionStore } from '@/store/auth';
 import { hasAccess } from '@/utils/auth';
+import { Permissions, queryKeys, routes } from '@/constants';
 import { CirclePlus } from 'lucide-react';
 import { useState } from 'react';
 import Loading from './loading';
@@ -12,16 +13,20 @@ import StatusFilter from './status-filter';
 import TicketTable from './ticket-table';
 
 function Tickets() {
-	const { user, selectedOrgId, matrix, orgId } = useAuthContext();
+	const { user, matrix, orgId } = useAuthContext();
 	const [search, setSearch] = useState('');
 	const [status, setStatus] = useState('all');
 	const { data, isLoading } = useQuery({
-		queryKey: ['tickets', user?.id, orgId, usePermissionStore((s) => s.permissionVersion)],
-		queryFn: () => api.tickets(user!, selectedOrgId, matrix),
-		enabled: !!user,
+		queryKey: queryKeys.tickets(
+			user?.id,
+			orgId,
+			usePermissionStore((s) => s.permissionVersion)
+		),
+		queryFn: () => api.tickets(orgId),
+		enabled: !!user && !!orgId,
 	});
 
-	if (!user || !hasAccess(user, 'tickets:view', matrix)) return <Restricted />;
+	if (!user || !hasAccess(user, Permissions.tickets.view, matrix)) return <Restricted />;
 
 	if (isLoading) return <Loading />;
 
@@ -38,10 +43,10 @@ function Tickets() {
 					<h2 className="mb-1.5 text-[25px] font-bold tracking-[-0.04em] text-foreground">Tickets</h2>
 					<p className="text-sm text-muted-foreground">Track and resolve support requests for your workspace.</p>
 				</div>
-				{hasAccess(user, 'tickets:create', matrix) && (
+				{hasAccess(user, Permissions.tickets.create, matrix) && (
 					<Link
 						className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/80"
-						to="/app/tickets/new"
+						to={routes.app.ticketsNew}
 					>
 						<CirclePlus size={17} />
 						New ticket

@@ -1,12 +1,16 @@
-import { users } from '@/mock/data';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { useSessionStore } from '@/store/auth';
+import { usePermissionStore, useSessionStore } from '@/store/auth';
+import { api } from '@/api';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { User } from '@/types/user';
+import { queryKeys, routes } from '@/constants';
 import { Building, Building2 } from 'lucide-react';
 import { useNavigate } from 'react-router';
 
 function Session() {
-	const switchUser = useSessionStore((s) => s.switchUser);
+	const startSession = useSessionStore((s) => s.startSession);
+	const queryClient = useQueryClient();
+	const { data: users = [] } = useQuery({ queryKey: queryKeys.demoUsers(), queryFn: api.demoUsers });
 	const navigate = useNavigate();
 
 	const groupedUsers = users.reduce(
@@ -75,8 +79,20 @@ function Session() {
 													key={user.id}
 													className="flex w-full items-center justify-between rounded-md border p-3 text-left hover:bg-muted cursor-pointer"
 													onClick={() => {
-														switchUser(user.id, user.organizationId);
-														navigate('/app/tickets');
+														api.login(user.id).then(async (session) => {
+															queryClient.clear();
+															startSession(session.token, session.user, session.selectedOrganizationId);
+													if (session.user.organizationId === null) {
+														await queryClient.fetchQuery({
+															queryKey: queryKeys.organizations(session.user.id),
+															queryFn: api.organizations,
+														});
+													}
+															const permissions = await api.permissions();
+															usePermissionStore.setState({ rolePermissions: permissions });
+															queryClient.setQueryData(queryKeys.permissions(), permissions);
+															navigate(routes.app.tickets);
+														});
 													}}
 												>
 													<div className="flex items-center gap-3">

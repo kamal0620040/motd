@@ -1,4 +1,6 @@
-import { users } from '@/mock/data';
+import { api } from '@/api';
+import { queryKeys, routes } from '@/constants';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { TicketBadge } from './ticket-badge';
 import { formatDistanceToNow } from 'date-fns';
@@ -20,6 +22,7 @@ const EmptyTicketState = () => (
 );
 
 const TicketTable = ({ list }: TicketTableProps) => {
+	const { data: users = [] } = useQuery({ queryKey: queryKeys.demoUsers(), queryFn: api.demoUsers });
 	return (
 		<div className="overflow-auto rounded-xl border bg-card">
 			<table className="w-full border-collapse text-left text-sm">
@@ -51,7 +54,7 @@ const TicketTable = ({ list }: TicketTableProps) => {
 						return (
 							<tr key={ticket.id} className="group hover:bg-accent/40">
 								<td className="border-t px-4 py-4 text-muted-foreground">
-									<Link className="grid gap-1 font-semibold text-foreground/80" to={`/app/tickets/${ticket.id}`}>
+									<Link className="grid gap-1 font-semibold text-foreground/80" to={routes.app.ticket(ticket.id)}>
 										<span className="text-xs font-medium text-muted-foreground">#{ticket.number}</span>
 										{ticket.title}
 									</Link>
