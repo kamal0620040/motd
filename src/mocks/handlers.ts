@@ -233,6 +233,9 @@ export const handlers = [
 			)
 		)
 			return bad('Assignee must be active staff in this organization');
+		const assigneeId =
+			input.assigneeId ??
+			(!hasAccess(result.user, 'tickets:view_all_in_org', result.database.permissions) ? result.user.id : null);
 		const ticket: Ticket = {
 			id: crypto.randomUUID(),
 			number: Math.max(0, ...result.database.tickets.map((item) => item.number)) + 1,
@@ -243,7 +246,7 @@ export const handlers = [
 			requesterEmail: input.requesterEmail,
 			priority: input.priority ?? 'medium',
 			status: input.status ?? 'new',
-			assigneeId: input.assigneeId ?? null,
+			assigneeId,
 			createdById: result.user.id,
 			createdAt: new Date().toISOString(),
 			updatedAt: new Date().toISOString(),

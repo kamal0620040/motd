@@ -48,13 +48,17 @@ function TicketDetail() {
 
 	if (!ticket)
 		return (
-			<section className="empty">
-				<ClipboardList size={38} />
-				<h2>Ticket not found</h2>
-				<p>This ticket does not exist or is outside your access scope.</p>
-				<Link className="button" to={routes.app.tickets}>
-					Back to tickets
-				</Link>
+			<section className="mx-auto max-w-full flex justify-center p-10">
+				<div className="mb-7 flex items-start justify-between gap-6">
+					<section className="grid min-h-82.5 place-content-center justify-items-center gap-2 text-center text-muted-foreground">
+						<ClipboardList size={38} />
+						<h2 className="my-1 text-3xl font-bold tracking-tight text-foreground">Ticket not found</h2>
+						<p className="mb-3 text-muted-foreground">This ticket does not exist or is outside your access scope.</p>
+						<Link className="button" to={routes.app.tickets}>
+							Back to tickets
+						</Link>
+					</section>
+				</div>
 			</section>
 		);
 

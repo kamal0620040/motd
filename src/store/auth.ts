@@ -3,13 +3,14 @@ import { effectiveOrg } from '@/utils/auth';
 import type { Permission, Role, RolePermissions } from '@/types/user';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import type { User } from '@/types/user';
 
 type SessionState = {
 	activeUserId: string | null;
 	token: string | null;
-	user: import('@/types/user').User | null;
+	user: User | null;
 	selectedOrganizationId: string;
-	startSession: (token: string, user: import('@/types/user').User, orgId: string) => void;
+	startSession: (token: string, user: User, orgId: string) => void;
 	endSession: () => void;
 	selectOrganization: (id: string) => void;
 };

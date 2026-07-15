@@ -2,6 +2,8 @@
 
 fldsk is a React support-ticket dashboard for multiple organizations. It is a frontend-only production-style simulation: the UI calls HTTP endpoints, MSW intercepts them in the browser, and a persistent mock database applies authentication, permissions, organization scope, validation, loading delay, and API errors.
 
+Deployed Link: [motd-swart.vercel.app](motd-swart.vercel.app)
+
 ## How to install and run the project
 
 ### Prerequisites
