@@ -81,6 +81,31 @@ Permissions are independent capabilities, including ticket view/create/edit/assi
 
 Organization scope is always checked separately. Changing a permission cannot let an organization-level user access another organization’s data.
 
+### Frontend permission flow
+
+The frontend uses the permission matrix from `usePermissionStore` together with the current session user from `useSessionStore`. `useAuthContext` combines those values into the user, selected organization, effective organization scope, and permission matrix required by each screen.
+
+The UI uses shared helpers from `src/utils/auth.ts` rather than fixed role-name checks:
+
+- `hasAccess` controls capability-level UI, including sidebar links, action buttons, ticket form fields, and management controls.
+- `canViewOrganization`, `canManageOrganization`, `canViewStaff`, and `canManageStaff` combine a permission with organization membership.
+- `canViewTicket` and `canModifyTicket` add the assigned-ticket rule for Agents and independently evaluate edit, assign, and delete actions.
+
+When a Super Admin changes a permission, the page sends the mutation to the mock API, updates the client permission cache, and invalidates dependent protected queries. React rerenders all subscribers immediately, so the visible navigation, route guards, controls, and fields reflect the new matrix without reloading the page.
+
+```mermaid
+flowchart LR
+    Store[Zustand permission cache] --> Context[useAuthContext]
+    Session[Zustand session user and selected organization] --> Context
+    Context --> Helpers[Shared access helpers]
+    Helpers --> Nav[Sidebar navigation]
+    Helpers --> Routes[Route restricted states]
+    Helpers --> Controls[Buttons and form fields]
+    Update[Permission page mutation] --> API[PUT /api/permissions]
+    API --> Store
+    Store --> Context
+```
+
 ```mermaid
 flowchart TD
     Request[Protected API request] --> Token{Valid bearer token?}
