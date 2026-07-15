@@ -82,12 +82,12 @@ function Session() {
 														api.login(user.id).then(async (session) => {
 															queryClient.clear();
 															startSession(session.token, session.user, session.selectedOrganizationId);
-													if (session.user.organizationId === null) {
-														await queryClient.fetchQuery({
-															queryKey: queryKeys.organizations(session.user.id),
-															queryFn: api.organizations,
-														});
-													}
+															if (session.user.organizationId === null) {
+																await queryClient.fetchQuery({
+																	queryKey: queryKeys.organizations(session.user.id),
+																	queryFn: api.organizations,
+																});
+															}
 															const permissions = await api.permissions();
 															usePermissionStore.setState({ rolePermissions: permissions });
 															queryClient.setQueryData(queryKeys.permissions(), permissions);
